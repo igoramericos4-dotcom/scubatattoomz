@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin | Nome do Estúdio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    :root {
+      --bg: #0a0a0a; --card: #161616; --gold: #c9a227; --gold2: #e0c35a;
+      --text: #f2f0eb; --muted: #9a958c; --border: rgba(201, 162, 39, 0.28);
+      --danger: #c44; --ok: #3a8f5c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+    .wrap { max-width: 740px; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+    h1 { font-size: 1.35rem; color: var(--gold2); margin-bottom: 0.2rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; margin-bottom: 1.1rem; }
+    .card h2 { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.9rem; }
+    label { display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0.7rem 0 0.3rem; }
+    input[type="text"], input[type="url"], input[type="email"], input[type="password"], textarea {
+      width: 100%; background: var(--bg); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
+      padding: 0.7rem 0.85rem; color: var(--text); font: inherit;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+    textarea { min-height: 88px; resize: vertical; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      padding: 0.7rem 1.15rem; border-radius: 8px; border: 1px solid var(--gold);
+      background: var(--gold); color: #0a0a0a; font-weight: 600; font-size: 0.85rem;
+      cursor: pointer; margin-top: 0.65rem; margin-right: 0.4rem;
+    }
+    .btn:hover { background: var(--gold2); }
+    .btn-ghost { background: transparent; color: var(--gold2); }
+    .btn-danger { background: transparent; border-color: var(--danger); color: #f88; }
+    .btn-sm { padding: 0.45rem 0.8rem; font-size: 0.78rem; }
+    .login-box { max-width: 360px; margin: 14vh auto; padding: 1.5rem; }
+    .msg { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.88rem; display: none; }
+    .msg.show { display: block; }
+    .msg.ok { background: rgba(58,143,92,0.2); border: 1px solid var(--ok); color: #9dccb0; }
+    .msg.err { background: rgba(204,68,68,0.15); border: 1px solid var(--danger); color: #f99; }
+    .portfolio-item { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem; }
+    .portfolio-item:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    .thumb { width: 88px; height: 88px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); background: #111; }
+    .thumb.logo-thumb { width: 64px; height: 64px; border-radius: 50%; }
+    .thumb.cover-thumb { width: 100%; max-width: 280px; height: 120px; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.45rem; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.75rem; }
+    #app { display: none; } #app.ready { display: block; }
+    .upload-btn { display: inline-block; position: relative; overflow: hidden; cursor: pointer; }
+    .upload-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="login-box card" id="login-screen">
+    <h1>Nome do Estúdio</h1>
+    <p class="sub">Painel — fotos, textos e trabalhos</p>
+    <div class="msg err" id="login-error">Palavra-passe incorrecta.</div>
+    <label for="password">Palavra-passe</label>
+    <input type="password" id="password" autocomplete="current-password" placeholder="••••••••">
+    <button type="button" class="btn" id="btn-login" style="width:100%">Entrar</button>
+  </div>
+
+  <div class="wrap" id="app">
+    <div class="topbar">
+      <div>
+        <h1>O meu estúdio</h1>
+        <p class="sub">Muda fotos, textos e publica novos trabalhos.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Sair</button>
+    </div>
+    <div class="msg ok" id="save-ok">Guardado! Já aparece no site neste aparelho. Para o site online, use «Publicar no site».</div>
+    <div class="msg err" id="save-err"></div>
+
+    <div class="card">
+      <h2>Logótipo</h2>
+      <div class="row">
+        <img class="thumb logo-thumb" id="logo-preview" alt="Logo" style="display:none">
+        <label class="btn btn-ghost btn-sm upload-btn">Carregar logo<input type="file" id="logo-file" accept="image/*"></label>
+        <button type="button" class="btn btn-danger btn-sm" id="logo-clear">Remover</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Foto de capa</h2>
+      <img class="thumb cover-thumb" id="cover-preview" alt="Capa" style="display:none;margin-bottom:0.6rem">
+      <label class="btn btn-ghost btn-sm upload-btn">Carregar capa<input type="file" id="cover-file" accept="image/*"></label>
+      <button type="button" class="btn btn-danger btn-sm" id="cover-clear">Remover capa</button>
+      <label>Texto pequeno</label>
+      <input type="text" id="hero-eyebrow">
+      <label>Título linha 1</label>
+      <input type="text" id="hero-t1">
+      <label>Título linha 2</label>
+      <input type="text" id="hero-t2">
+      <label>Texto de apresentação</label>
+      <textarea id="hero-lead"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Sobre o estúdio</h2>
+      <label>Texto</label>
+      <textarea id="about-text"></textarea>
+      <label>Citação</label>
+      <input type="text" id="about-quote">
+    </div>
+
+    <div class="card">
+      <h2>Contacto</h2>
+      <label>WhatsApp (com código do país)</label>
+      <input type="text" id="contact-wa" placeholder="Código do país + número">
+      <label>Instagram</label>
+      <input type="text" id="contact-ig" placeholder="https://instagram.com/...">
+      <label>Facebook</label>
+      <input type="text" id="contact-fb" placeholder="https://facebook.com/...">
+      <label>Email</label>
+      <input type="email" id="contact-email">
+    </div>
+
+    <div class="card">
+      <h2>Portfólio — trabalhos</h2>
+      <p class="hint" style="margin-top:0;margin-bottom:0.75rem">Adiciona fotos dos teus trabalhos. Os clientes vêem na página.</p>
+      <div id="portfolio-list"></div>
+      <button type="button" class="btn btn-ghost" id="btn-add-work">+ Novo trabalho</button>
+    </div>
+
+    <div>
+      <button type="button" class="btn" id="btn-save">Guardar</button>
+      <button type="button" class="btn btn-ghost" id="btn-download">Publicar no site (descarregar ficheiro)</button>
+      <button type="button" class="btn btn-ghost" id="btn-preview">Ver site</button>
+    </div>
+
+    <div class="card" style="margin-top:1.25rem">
+      <h2>Como fica online</h2>
+      <p class="hint" style="margin:0">
+        1. Clica <strong>Guardar</strong><br>
+        2. Clica <strong>Publicar no site</strong> (descarrega content.json)<br>
+        3. Envia o ficheiro ao programador ou substitui em <code>content.json</code> no GitHub e faz deploy<br><br>
+        Tu controlas <strong>fotos e textos</strong>. Mudanças de estrutura do site são com o programador (serviço pago).
+      </p>
+    </div>
+  </div>
+
+  <script>
+(function () {
+  'use strict';
+  var ADMIN_PASSWORD = 'admin123';
+  var STORAGE_KEY = 'site_content_v1';
+  var defaultContent = null;
+  var state = null;
+
+  function $(id) { return document.getElementById(id); }
+  function show(el, on) { if (el) el.classList.toggle('show', !!on); }
+
+  function fileToDataUrl(file, maxW, quality) {
+    maxW = maxW || 1200;
+    quality = quality || 0.82;
+    return new Promise(function (resolve, reject) {
+      if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+        reject(new Error('Escolha um ficheiro de imagem.'));
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        reject(new Error('Imagem demasiado grande (máx. 12 MB).'));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('Não foi possível ler a imagem.')); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          var canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          try { resolve(canvas.toDataURL('image/jpeg', quality)); }
+          catch (e) { reject(new Error('Erro ao processar a imagem.')); }
+        };
+        img.onerror = function () { reject(new Error('Imagem inválida.')); };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadDefault() {
+    return fetch('content.json', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .catch(function () {
+        return { brand: { logo: '' }, hero: {}, about: {}, contact: {}, portfolio: [] };
+      });
+  }
+
+  function getStored() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+  function setStored(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+  function setPreview(imgEl, src) {
+    if (!imgEl) return;
+    if (src) { imgEl.src = src; imgEl.style.display = ''; }
+    else { imgEl.removeAttribute('src'); imgEl.style.display = 'none'; }
+  }
+
+  function fillForm(data) {
+    state = data;
+    if (!data.brand) data.brand = { logo: '' };
+    if (!data.hero) data.hero = {};
+    setPreview($('logo-preview'), data.brand.logo || '');
+    setPreview($('cover-preview'), data.hero.cover_image || '');
+    $('hero-eyebrow').value = data.hero.eyebrow || '';
+    $('hero-t1').value = data.hero.title_line1 || '';
+    $('hero-t2').value = data.hero.title_line2 || '';
+    $('hero-lead').value = data.hero.lead || '';
+    $('about-text').value = (data.about && data.about.text) || '';
+    $('about-quote').value = (data.about && data.about.quote) || '';
+    $('contact-wa').value = (data.contact && data.contact.whatsapp) || '';
+    $('contact-ig').value = (data.contact && data.contact.instagram) || '';
+    if ($('contact-fb')) $('contact-fb').value = (data.contact && data.contact.facebook) || '';
+    $('contact-email').value = (data.contact && data.contact.email) || '';
+    renderPortfolio(data.portfolio || []);
+  }
+
+  function readForm() {
+    var items = [];
+    document.querySelectorAll('.portfolio-item').forEach(function (row) {
+      items.push({
+        title: row.querySelector('.p-title').value.trim(),
+        image: row.getAttribute('data-image') || '',
+        description: row.querySelector('.p-desc').value.trim()
+      });
+    });
+    return {
+      brand: { logo: (state && state.brand && state.brand.logo) || '' },
+      hero: {
+        eyebrow: $('hero-eyebrow').value.trim(),
+        title_line1: $('hero-t1').value.trim(),
+        title_line2: $('hero-t2').value.trim(),
+        lead: $('hero-lead').value.trim(),
+        cover_image: (state && state.hero && state.hero.cover_image) || ''
+      },
+      about: {
+        text: $('about-text').value.trim(),
+        quote: $('about-quote').value.trim()
+      },
+      contact: {
+        whatsapp: $('contact-wa').value.trim().replace(/\D/g, ''),
+        instagram: $('contact-ig').value.trim(),
+        facebook: $('contact-fb') ? $('contact-fb').value.trim() : '',
+        email: $('contact-email').value.trim()
+      },
+      portfolio: items
+    };
+  }
+
+  function renderPortfolio(list) {
+    var box = $('portfolio-list');
+    box.innerHTML = '';
+    list.forEach(function (item, index) {
+      var div = document.createElement('div');
+      div.className = 'portfolio-item';
+      div.setAttribute('data-image', item.image || '');
+      div.innerHTML =
+        '<div class="row" style="margin-bottom:0.5rem">' +
+          '<img class="thumb p-thumb" alt="" style="display:none">' +
+          '<strong style="color:var(--gold2)">Trabalho ' + (index + 1) + '</strong></div>' +
+        '<label class="btn btn-ghost btn-sm upload-btn">Carregar foto<input type="file" class="p-file" accept="image/*"></label>' +
+        '<label>Título</label><input type="text" class="p-title">' +
+        '<label>Descrição (opcional)</label><input type="text" class="p-desc">' +
+        '<button type="button" class="btn btn-danger btn-sm btn-remove">Remover trabalho</button>';
+      div.querySelector('.p-title').value = item.title || '';
+      div.querySelector('.p-desc').value = item.description || '';
+      var thumb = div.querySelector('.p-thumb');
+      setPreview(thumb, item.image || '');
+      div.querySelector('.p-file').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        fileToDataUrl(file, 1000, 0.8).then(function (url) {
+          div.setAttribute('data-image', url);
+          setPreview(thumb, url);
+        }).catch(function (err) { alert(err.message || 'Erro no upload'); });
+        e.target.value = '';
+      });
+      div.querySelector('.btn-remove').addEventListener('click', function () { div.remove(); });
+      box.appendChild(div);
+    });
+  }
+
+  function unlock() {
+    sessionStorage.setItem('site_admin_ok', '1');
+    $('login-screen').style.display = 'none';
+    $('app').classList.add('ready');
+    fillForm(getStored() || defaultContent);
+  }
+
+  $('btn-login').addEventListener('click', function () {
+    show($('login-error'), false);
+    if ($('password').value === ADMIN_PASSWORD) unlock();
+    else show($('login-error'), true);
+  });
+  $('password').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('btn-login').click();
+  });
+  $('btn-logout').addEventListener('click', function () {
+    sessionStorage.removeItem('site_admin_ok');
+    location.reload();
+  });
+
+  $('logo-file').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    fileToDataUrl(file, 400, 0.9).then(function (url) {
+      if (!state.brand) state.brand = {};
+      state.brand.logo = url;
+      setPreview($('logo-preview'), url);
+    }).catch(function (err) { alert(err.message); });
+    e.target.value = '';
+  });
+  $('logo-clear').addEventListener('click', function () {
+    if (state.brand) state.brand.logo = '';
+    setPreview($('logo-preview'), '');
+  });
+
+  $('cover-file').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    fileToDataUrl(file, 1400, 0.82).then(function (url) {
+      if (!state.hero) state.hero = {};
+      state.hero.cover_image = url;
+      setPreview($('cover-preview'), url);
+    }).catch(function (err) { alert(err.message); });
+    e.target.value = '';
+  });
+  $('cover-clear').addEventListener('click', function () {
+    if (state.hero) state.hero.cover_image = '';
+    setPreview($('cover-preview'), '');
+  });
+
+  $('btn-add-work').addEventListener('click', function () {
+    var data = readForm();
+    data.portfolio.push({ title: 'Novo trabalho', image: '', description: '' });
+    state = data;
+    renderPortfolio(data.portfolio);
+  });
+
+  $('btn-save').addEventListener('click', function () {
+    try {
+      var data = readForm();
+      state = data;
+      setStored(data);
+      show($('save-err'), false);
+      show($('save-ok'), true);
+      setTimeout(function () { show($('save-ok'), false); }, 4500);
+    } catch (e) {
+      $('save-err').textContent = 'Erro: ' + e.message;
+      show($('save-err'), true);
+    }
+  });
+
+  $('btn-download').addEventListener('click', function () {
+    var data = readForm();
+    state = data;
+    setStored(data);
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'content.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $('btn-preview').addEventListener('click', function () {
+    setStored(readForm());
+    window.open('index.html', '_blank');
+  });
+
+  loadDefault().then(function (data) {
+    if (!data.brand) data.brand = { logo: '' };
+    defaultContent = data;
+    if (!getStored()) setStored(data);
+    if (sessionStorage.getItem('site_admin_ok') === '1') unlock();
+  });
+})();
+  </script>
+</body>
+</html>

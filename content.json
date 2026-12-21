@@ -1,0 +1,23 @@
+{
+  "brand": {
+    "logo": "logo.svg"
+  },
+  "hero": {
+    "eyebrow": "Tipo de negócio · Cidade",
+    "title_line1": "TÍTULO PRINCIPAL.",
+    "title_line2": "SUBTÍTULO DE DESTAQUE.",
+    "lead": "Texto de apresentação: explique em duas frases o que oferece e para quem.",
+    "cover_image": ""
+  },
+  "about": {
+    "text": "Conte aqui a história do seu negócio e a forma como trabalha.",
+    "quote": "Uma frase que represente o seu negócio."
+  },
+  "contact": {
+    "whatsapp": "000000000000",
+    "instagram": "",
+    "email": "",
+    "facebook": ""
+  },
+  "portfolio": []
+}

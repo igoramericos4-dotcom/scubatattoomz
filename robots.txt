@@ -2,7 +2,6 @@ User-agent: *
 Allow: /
 
 # Painel admin — não indexar
-Disallow: /admin/
-Disallow: /admin
+Disallow: /admin.html
 
 Sitemap: https://www.exemplo.com/sitemap.xml
